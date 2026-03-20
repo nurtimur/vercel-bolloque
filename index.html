@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PingPro — Настольный теннис</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c26;
+      --border: #2a2a38;
+      --accent: #00e5a0;
+      --accent2: #ff4d6d;
+      --accent3: #ffd166;
+      --text: #f0f0f5;
+      --muted: #6b6b80;
+      --card: #16161f;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Manrope', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+    }
+
+    /* App label */
+    .app-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      margin-bottom: 8px;
+      opacity: 0.7;
+    }
+
+    /* Phone shell */
+    .phone {
+      width: 375px;
+      max-width: 100%;
+      background: var(--bg);
+      border-radius: 44px;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+      position: relative;
+    }
+
+    /* Status bar */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .status-bar .time { font-size: 15px; font-weight: 700; }
+    .status-icons { display: flex; gap: 6px; align-items: center; }
+    .status-icons span { font-size: 11px; }
+
+    /* Navigation tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 16px 20px 0;
+      margin-bottom: 0;
+    }
+    .nav-tab {
+      flex: 1;
+      padding: 9px 4px;
+      border-radius: 12px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'Manrope', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .nav-tab .icon { font-size: 16px; }
+    .nav-tab.active {
+      color: var(--accent);
+      background: rgba(0, 229, 160, 0.08);
+    }
+
+    /* Screen */
+    .screen { display: none; padding: 12px 20px 80px; animation: fadeIn 0.25s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Page header */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-top: 4px;
+    }
+    .page-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
+    .header-action {
+      width: 36px; height: 36px;
+      background: var(--surface2);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    /* ===== FEED SCREEN ===== */
+    .feed-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .feed-avatar {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #00e5a0, #00b4d8);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800; color: #000;
+      flex-shrink: 0;
+    }
+    .feed-top-text { flex: 1; }
+    .feed-top-name { font-size: 14px; font-weight: 700; }
+    .feed-top-rating {
+      font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; gap: 4px; margin-top: 2px;
+    }
+    .rating-badge {
+      background: rgba(0,229,160,0.12);
+      color: var(--accent);
+      font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 6px;
+    }
+    .rank-pos {
+      text-align: right;
+    }
+    .rank-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px; color: var(--accent);
+      line-height: 1;
+    }
+    .rank-label { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+    .section-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+      color: var(--muted); text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .match-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px 15px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .match-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      border-radius: 3px 0 0 3px;
+    }
+    .match-card.loss::before { background: var(--accent2); }
+    .match-card.pending::before { background: var(--accent3); }
+
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .match-players {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px; font-weight: 700;
+    }
+    .vs-badge {
+      background: var(--surface2);
+      color: var(--muted);
+      font-size: 9px; font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+    .match-time { font-size: 11px; color: var(--muted); }
+
+    .match-sets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .set-chip {
+      background: var(--surface2);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .set-chip.won { color: var(--accent); border-color: rgba(0,229,160,0.25); }
+    .set-chip.lost { color: var(--accent2); border-color: rgba(255,77,109,0.25); }
+
+    .match-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .elo-change {
+      font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; gap: 3px;
+    }
+    .elo-change.up { color: var(--accent); }
+    .elo-change.down { color: var(--accent2); }
+
+    .kudos-btn {
+      display: flex; align-items: center; gap: 5px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .kudos-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+
+    .pending-card {
+      background: rgba(255,209,102,0.06);
+      border: 1px solid rgba(255,209,102,0.2);
+      border-radius: 16px;
+      padding: 14px 15px;
+      margin-bottom: 10px;
+    }
+    .pending-header {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pending-dot {
+      width: 8px; height: 8px;
+      background: var(--accent3);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+    .pending-text { font-size: 13px; font-weight: 700; color: var(--accent3); }
+    .pending-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .pending-actions { display: flex; gap: 8px; }
+    .btn-confirm {
+      flex: 1; padding: 9px;
+      background: var(--accent);
+      color: #000; font-family: 'Manrope', sans-serif;
+      font-size: 13px; font-weight: 800;
+      border: none; border-radius: 10px; cursor: pointer;
+    }
+    .btn-reject {
+      flex: 1; padding: 9px;
+      background: var(--surface2);
+      color: var(--muted); font-family: 'Manrope', sans-serif;
+      font-size: 13px; font-weight: 700;
+      border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+    }
+
+    /* ===== CHALLENGE SCREEN ===== */
+    .search-box {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .search-box input {
+      flex: 1; background: transparent; border: none;
+      color: var(--text); font-family: 'Manrope', sans-serif;
+      font-size: 14px; outline: none;
+    }
+    .search-box input::placeholder { color: var(--muted); }
+
+    .player-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .player-item:hover { border-color: var(--accent); background: rgba(0,229,160,0.04); }
+    .player-avatar {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 800; color: #000;
+      flex-shrink: 0;
+    }
+    .player-info { flex: 1; }
+    .player-name { font-size: 14px; font-weight: 700; }
+    .player-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .player-rating {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px; color: var(--text);
+    }
+    .challenge-btn {
+      background: var(--accent);
+      color: #000; border: none;
+      border-radius: 10px; padding: 7px 14px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px; font-weight: 800;
+      cursor: pointer;
+    }
+
+    .h2h-mini {
+      display: flex; gap: 3px; margin-top: 4px;
+    }
+    .h2h-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+    }
+    .h2h-dot.w { background: var(--accent); }
+    .h2h-dot.l { background: var(--accent2); }
+
+    /* ===== RATING SCREEN ===== */
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 0 8px;
+    }
+    .podium-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .podium-avatar {
+      width: 48px; height: 48px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800; color: #000;
+      position: relative;
+    }
+    .podium-avatar .crown {
+      position: absolute; top: -10px; font-size: 14px;
+    }
+    .podium-name { font-size: 11px; font-weight: 700; text-align: center; }
+    .podium-elo { font-size: 12px; color: var(--accent); font-weight: 800; }
+    .podium-block {
+      width: 100%;
+      border-radius: 10px 10px 0 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .podium-block .pos {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px; color: rgba(255,255,255,0.5);
+    }
+    .p1 .podium-block { height: 64px; background: linear-gradient(to top, #ffd166, #ffb703); }
+    .p2 .podium-block { height: 48px; background: linear-gradient(to top, #6b6b80, #9999aa); }
+    .p3 .podium-block { height: 36px; background: linear-gradient(to top, #8b5e3c, #c1884f); }
+
+    .rating-list-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px;
+      background: var(--card);
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      margin-bottom: 7px;
+    }
+    .rating-list-item.me {
+      border-color: rgba(0,229,160,0.4);
+      background: rgba(0,229,160,0.05);
+    }
+    .rank-circle {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; color: var(--muted);
+      flex-shrink: 0;
+    }
+    .rank-circle.top3 { background: rgba(255,209,102,0.15); color: var(--accent3); }
+    .rl-avatar {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; color: #000;
+      flex-shrink: 0;
+    }
+    .rl-info { flex: 1; }
+    .rl-name { font-size: 13px; font-weight: 700; }
+    .rl-stats { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .rl-elo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+    }
+    .rl-trend { font-size: 11px; font-weight: 700; }
+    .rl-trend.up { color: var(--accent); }
+    .rl-trend.down { color: var(--accent2); }
+
+    /* ===== PROFILE SCREEN ===== */
+    .profile-hero {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 20px 18px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-hero::after {
+      content: '🏓';
+      position: absolute;
+      right: 16px; top: 50%; transform: translateY(-50%);
+      font-size: 64px; opacity: 0.07;
+    }
+    .profile-top {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+    }
+    .profile-pic {
+      width: 60px; height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #00e5a0, #00b4d8);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 800; color: #000;
+    }
+    .profile-name { font-size: 20px; font-weight: 800; }
+    .profile-club { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .profile-elo-big {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px; color: var(--accent);
+      line-height: 1;
+    }
+    .profile-elo-label { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 1px; }
+
+    .stats-row {
+      display: flex; gap: 8px; margin-bottom: 14px;
+    }
+    .stat-box {
+      flex: 1; background: var(--card);
+      border-radius: 14px; padding: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat-val {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px; line-height: 1;
+    }
+    .stat-val.green { color: var(--accent); }
+    .stat-val.red { color: var(--accent2); }
+    .stat-val.yellow { color: var(--accent3); }
+    .stat-lbl { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 3px; letter-spacing: 0.5px; }
+
+    /* Mini chart */
+    .chart-box {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px 15px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .chart-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; letter-spacing: 0.5px; }
+    .mini-chart {
+      display: flex; align-items: flex-end; gap: 4px; height: 48px;
+    }
+    .bar {
+      flex: 1; border-radius: 4px 4px 0 0;
+      background: var(--surface2);
+      position: relative;
+      transition: all 0.3s;
+    }
+    .bar.current { background: var(--accent); }
+    .bar.up-bar { background: rgba(0,229,160,0.4); }
+    .bar.down-bar { background: rgba(255,77,109,0.3); }
+    .chart-labels {
+      display: flex; gap: 4px; margin-top: 6px;
+    }
+    .chart-labels span {
+      flex: 1; text-align: center;
+      font-size: 9px; color: var(--muted); font-weight: 600;
+    }
+
+    .streak-box {
+      background: linear-gradient(135deg, rgba(0,229,160,0.12), rgba(0,180,216,0.08));
+      border: 1px solid rgba(0,229,160,0.2);
+      border-radius: 14px; padding: 14px 15px;
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .streak-fire { font-size: 28px; }
+    .streak-text { font-size: 13px; font-weight: 700; }
+    .streak-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      display: flex;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 0 20px;
+      position: sticky;
+      bottom: 0;
+    }
+    .bottom-nav button {
+      flex: 1; background: transparent; border: none;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--muted); font-family: 'Manrope', sans-serif;
+      font-size: 10px; font-weight: 700; cursor: pointer;
+      transition: color 0.15s;
+    }
+    .bottom-nav button .nav-icon { font-size: 20px; }
+    .bottom-nav button.active { color: var(--accent); }
+
+    /* Challenge modal overlay */
+    .modal-overlay {
+      display: none;
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 100;
+      align-items: flex-end;
+      border-radius: 44px;
+      overflow: hidden;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 20px 32px;
+      border-top: 1px solid var(--border);
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-handle {
+      width: 36px; height: 4px;
+      background: var(--border); border-radius: 2px;
+      margin: 0 auto 16px;
+    }
+    .modal-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .modal-player-card {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--surface2);
+      border-radius: 14px; padding: 14px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .modal-player-avatar {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800; color: #000;
+    }
+    .modal-player-name { font-size: 15px; font-weight: 800; }
+    .modal-player-elo { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .win-prob {
+      margin-left: auto; text-align: right;
+    }
+    .win-prob-val {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px; color: var(--accent3);
+    }
+    .win-prob-lbl { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .modal-btn-send {
+      width: 100%; padding: 15px;
+      background: var(--accent);
+      color: #000; font-family: 'Manrope', sans-serif;
+      font-size: 15px; font-weight: 800;
+      border: none; border-radius: 14px; cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .modal-btn-cancel {
+      width: 100%; padding: 13px;
+      background: transparent; color: var(--muted);
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px; font-weight: 600;
+      border: 1px solid var(--border); border-radius: 14px; cursor: pointer;
+    }
+
+    /* Filter pills */
+    .filter-pills {
+      display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-size: 12px; font-weight: 700;
+      color: var(--muted); cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .pill.active {
+      background: var(--accent); color: #000; border-color: var(--accent);
+    }
+
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 80px; left: 20px; right: 20px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<div class="app-label">PINGPRO PROTOTYPE</div>
+
+<div class="phone">
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span class="time">21:07</span>
+    <div class="status-icons">
+      <span>●●●●</span>
+      <span>WiFi</span>
+      <span>🔋</span>
+    </div>
+  </div>
+
+  <!-- Nav tabs -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchScreen('feed', this)">
+      <span class="icon">🏠</span>
+      <span>Лента</span>
+    </button>
+    <button class="nav-tab" onclick="switchScreen('challenge', this)">
+      <span class="icon">⚔️</span>
+      <span>Вызов</span>
+    </button>
+    <button class="nav-tab" onclick="switchScreen('rating', this)">
+      <span class="icon">🏆</span>
+      <span>Рейтинг</span>
+    </button>
+    <button class="nav-tab" onclick="switchScreen('profile', this)">
+      <span class="icon">👤</span>
+      <span>Профиль</span>
+    </button>
+  </div>
+
+  <!-- ===== FEED ===== -->
+  <div class="screen active" id="screen-feed">
+    <!-- My card -->
+    <div class="feed-top">
+      <div class="feed-avatar">А</div>
+      <div class="feed-top-text">
+        <div class="feed-top-name">Алибек Жаксыбеков</div>
+        <div class="feed-top-rating">
+          <span class="rating-badge">1 142</span>
+          <span>Пинг-Понг Клуб Алматы</span>
+        </div>
+      </div>
+      <div class="rank-pos">
+        <div class="rank-num">5</div>
+        <div class="rank-label">МЕСТО</div>
+      </div>
+    </div>
+
+    <!-- Pending confirmation -->
+    <div class="pending-card">
+      <div class="pending-header">
+        <div class="pending-dot"></div>
+        <div class="pending-text">Подтверди результат матча</div>
+      </div>
+      <div class="pending-sub">Дамир Сейткали ввёл счёт: 3:1 (11:7, 9:11, 11:8, 11:6)</div>
+      <div class="pending-actions">
+        <button class="btn-confirm" onclick="confirmMatch()">✓ Подтвердить</button>
+        <button class="btn-reject">✕ Оспорить</button>
+      </div>
+    </div>
+
+    <div class="section-label">Активность клуба</div>
+
+    <!-- Match cards -->
+    <div class="match-card">
+      <div class="match-header">
+        <div class="match-players">
+          <span>Нурлан А.</span>
+          <span class="vs-badge">VS</span>
+          <span>Тимур К.</span>
+        </div>
+        <span class="match-time">2 ч назад</span>
+      </div>
+      <div class="match-sets">
+        <div class="set-chip won">11:7</div>
+        <div class="set-chip lost">8:11</div>
+        <div class="set-chip won">11:9</div>
+        <div class="set-chip won">11:5</div>
+      </div>
+      <div class="match-footer">
+        <div class="elo-change up">▲ +18 Elo</div>
+        <div class="kudos-btn" onclick="kudos(this)">👏 <span>3</span></div>
+      </div>
+    </div>
+
+    <div class="match-card loss">
+      <div class="match-header">
+        <div class="match-players">
+          <span>Бекзат У.</span>
+          <span class="vs-badge">VS</span>
+          <span>Арман Д.</span>
+        </div>
+        <span class="match-time">5 ч назад</span>
+      </div>
+      <div class="match-sets">
+        <div class="set-chip lost">6:11</div>
+        <div class="set-chip lost">9:11</div>
+        <div class="set-chip won">11:8</div>
+        <div class="set-chip lost">7:11</div>
+      </div>
+      <div class="match-footer">
+        <div class="elo-change down">▼ −14 Elo</div>
+        <div class="kudos-btn" onclick="kudos(this)">👏 <span>1</span></div>
+      </div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-header">
+        <div class="match-players">
+          <span>Дамир С.</span>
+          <span class="vs-badge">VS</span>
+          <span>Алибек Ж.</span>
+        </div>
+        <span class="match-time">вчера</span>
+      </div>
+      <div class="match-sets">
+        <div class="set-chip won">11:8</div>
+        <div class="set-chip won">11:4</div>
+        <div class="set-chip won">11:9</div>
+      </div>
+      <div class="match-footer">
+        <div class="elo-change up">▲ +22 Elo</div>
+        <div class="kudos-btn" onclick="kudos(this)">👏 <span>7</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CHALLENGE ===== -->
+  <div class="screen" id="screen-challenge">
+    <div class="page-header">
+      <div class="page-title">Вызов</div>
+    </div>
+
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" placeholder="Найти игрока..." />
+    </div>
+
+    <div class="filter-pills">
+      <div class="pill active">Все</div>
+      <div class="pill">Мой клуб</div>
+      <div class="pill">Онлайн</div>
+      <div class="pill">Рядом по рейтингу</div>
+    </div>
+
+    <div class="section-label">Игроки клуба</div>
+
+    <div class="player-item" onclick="openChallenge('Дамир Сейткали', '1210', 'linear-gradient(135deg,#ff6b6b,#ee0979)', 'Д', '38')">
+      <div class="player-avatar" style="background: linear-gradient(135deg,#ff6b6b,#ee0979)">Д</div>
+      <div class="player-info">
+        <div class="player-name">Дамир Сейткали</div>
+        <div class="player-meta">
+          24П / 18В · 75%
+          <div class="h2h-mini">
+            <div class="h2h-dot l"></div><div class="h2h-dot l"></div>
+            <div class="h2h-dot w"></div><div class="h2h-dot l"></div>
+            <div class="h2h-dot l"></div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="player-rating">1210</div>
+        <div style="font-size:10px;color:var(--muted)">#2</div>
+      </div>
+    </div>
+
+    <div class="player-item" onclick="openChallenge('Нурлан Абенов', '1180', 'linear-gradient(135deg,#43e97b,#38f9d7)', 'Н', '52')">
+      <div class="player-avatar" style="background: linear-gradient(135deg,#43e97b,#38f9d7)">Н</div>
+      <div class="player-info">
+        <div class="player-name">Нурлан Абенов</div>
+        <div class="player-meta">
+          31П / 19В · 61%
+          <div class="h2h-mini">
+            <div class="h2h-dot w"></div><div class="h2h-dot l"></div>
+            <div class="h2h-dot w"></div><div class="h2h-dot w"></div>
+            <div class="h2h-dot l"></div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="player-rating">1180</div>
+        <div style="font-size:10px;color:var(--muted)">#3</div>
+      </div>
+    </div>
+
+    <div class="player-item" onclick="openChallenge('Тимур Касымов', '1095', 'linear-gradient(135deg,#f093fb,#f5576c)', 'Т', '61')">
+      <div class="player-avatar" style="background: linear-gradient(135deg,#f093fb,#f5576c)">Т</div>
+      <div class="player-info">
+        <div class="player-name">Тимур Касымов</div>
+        <div class="player-meta">
+          18П / 11В · 61%
+          <div class="h2h-mini">
+            <div class="h2h-dot w"></div><div class="h2h-dot w"></div>
+            <div class="h2h-dot w"></div><div class="h2h-dot l"></div>
+            <div class="h2h-dot w"></div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="player-rating">1095</div>
+        <div style="font-size:10px;color:var(--muted)">#6</div>
+      </div>
+    </div>
+
+    <div class="player-item" onclick="openChallenge('Арман Дюсенов', '1088', 'linear-gradient(135deg,#4facfe,#00f2fe)', 'А', '55')">
+      <div class="player-avatar" style="background: linear-gradient(135deg,#4facfe,#00f2fe)">А</div>
+      <div class="player-info">
+        <div class="player-name">Арман Дюсенов</div>
+        <div class="player-meta">
+          22П / 12В · 54%
+          <div class="h2h-mini">
+            <div class="h2h-dot w"></div><div class="h2h-dot l"></div>
+            <div class="h2h-dot l"></div><div class="h2h-dot w"></div>
+            <div class="h2h-dot l"></div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="player-rating">1088</div>
+        <div style="font-size:10px;color:var(--muted)">#7</div>
+      </div>
+    </div>
+
+    <div class="player-item" onclick="openChallenge('Бекзат Утебеков', '1050', 'linear-gradient(135deg,#fa709a,#fee140)', 'Б', '67')">
+      <div class="player-avatar" style="background: linear-gradient(135deg,#fa709a,#fee140)">Б</div>
+      <div class="player-info">
+        <div class="player-name">Бекзат Утебеков</div>
+        <div class="player-meta">
+          15П / 10В · 66%
+          <div class="h2h-mini">
+            <div class="h2h-dot l"></div><div class="h2h-dot w"></div>
+            <div class="h2h-dot w"></div><div class="h2h-dot w"></div>
+            <div class="h2h-dot w"></div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="player-rating">1050</div>
+        <div style="font-size:10px;color:var(--muted)">#9</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RATING ===== -->
+  <div class="screen" id="screen-rating">
+    <div class="page-header">
+      <div class="page-title">Рейтинг</div>
+      <div class="header-action">📅</div>
+    </div>
+
+    <div class="filter-pills">
+      <div class="pill active">Месяц</div>
+      <div class="pill">Неделя</div>
+      <div class="pill">Всё время</div>
+    </div>
+
+    <!-- Podium -->
+    <div class="podium">
+      <div class="podium-item p2">
+        <div class="podium-avatar" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">Н</div>
+        <div class="podium-name">Нурлан</div>
+        <div class="podium-elo">1180</div>
+        <div class="podium-block"><span class="pos">2</span></div>
+      </div>
+      <div class="podium-item p1">
+        <div class="podium-avatar" style="background:linear-gradient(135deg,#ffd166,#f77f00)">
+          <span class="crown">👑</span>М
+        </div>
+        <div class="podium-name">Максат</div>
+        <div class="podium-elo">1318</div>
+        <div class="podium-block"><span class="pos">1</span></div>
+      </div>
+      <div class="podium-item p3">
+        <div class="podium-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ee0979)">Д</div>
+        <div class="podium-name">Дамир</div>
+        <div class="podium-elo">1210</div>
+        <div class="podium-block"><span class="pos">3</span></div>
+      </div>
+    </div>
+
+    <!-- List -->
+    <div class="rating-list-item">
+      <div class="rank-circle top3">4</div>
+      <div class="rl-avatar" style="background:linear-gradient(135deg,#a8edea,#fed6e3)">К</div>
+      <div class="rl-info">
+        <div class="rl-name">Канат Серикбаев</div>
+        <div class="rl-stats">28 матчей · 68% побед</div>
+      </div>
+      <div>
+        <div class="rl-elo" style="color:var(--text)">1155</div>
+        <div class="rl-trend up">▲ +34</div>
+      </div>
+    </div>
+
+    <div class="rating-list-item me">
+      <div class="rank-circle top3">5</div>
+      <div class="rl-avatar" style="background:linear-gradient(135deg,#00e5a0,#00b4d8)">А</div>
+      <div class="rl-info">
+        <div class="rl-name">Алибек (Ты)</div>
+        <div class="rl-stats">20 матчей · 60% побед</div>
+      </div>
+      <div>
+        <div class="rl-elo" style="color:var(--accent)">1142</div>
+        <div class="rl-trend up">▲ +22</div>
+      </div>
+    </div>
+
+    <div class="rating-list-item">
+      <div class="rank-circle">6</div>
+      <div class="rl-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c)">Т</div>
+      <div class="rl-info">
+        <div class="rl-name">Тимур Касымов</div>
+        <div class="rl-stats">18 матчей · 61% побед</div>
+      </div>
+      <div>
+        <div class="rl-elo" style="color:var(--text)">1095</div>
+        <div class="rl-trend down">▼ −8</div>
+      </div>
+    </div>
+
+    <div class="rating-list-item">
+      <div class="rank-circle">7</div>
+      <div class="rl-avatar" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">А</div>
+      <div class="rl-info">
+        <div class="rl-name">Арман Дюсенов</div>
+        <div class="rl-stats">22 матча · 54% побед</div>
+      </div>
+      <div>
+        <div class="rl-elo" style="color:var(--text)">1088</div>
+        <div class="rl-trend up">▲ +11</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE ===== -->
+  <div class="screen" id="screen-profile">
+    <div class="page-header">
+      <div class="page-title">Профиль</div>
+      <div class="header-action">⚙️</div>
+    </div>
+
+    <div class="profile-hero">
+      <div class="profile-top">
+        <div class="profile-pic">А</div>
+        <div>
+          <div class="profile-name">Алибек Жаксыбеков</div>
+          <div class="profile-club">🏓 Пинг-Понг Клуб Алматы</div>
+        </div>
+      </div>
+      <div class="profile-elo-big">1 142</div>
+      <div class="profile-elo-label">ELO РЕЙТИНГ · #5 В КЛУБЕ</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-val green">12</div>
+        <div class="stat-lbl">ПОБЕДЫ</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val red">8</div>
+        <div class="stat-lbl">ПОРАЖЕНИЯ</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val yellow">60%</div>
+        <div class="stat-lbl">ВИНРЕЙТ</div>
+      </div>
+    </div>
+
+    <!-- Streak -->
+    <div class="streak-box">
+      <div class="streak-fire">🔥</div>
+      <div>
+        <div class="streak-text">Серия 3 победы подряд</div>
+        <div class="streak-sub">Лучшая серия: 5 побед</div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-box">
+      <div class="chart-title">ДИНАМИКА РЕЙТИНГА</div>
+      <div class="mini-chart">
+        <div class="bar up-bar" style="height:40%"></div>
+        <div class="bar down-bar" style="height:35%"></div>
+        <div class="bar up-bar" style="height:50%"></div>
+        <div class="bar down-bar" style="height:42%"></div>
+        <div class="bar up-bar" style="height:62%"></div>
+        <div class="bar up-bar" style="height:72%"></div>
+        <div class="bar up-bar" style="height:80%"></div>
+        <div class="bar current" style="height:90%"></div>
+      </div>
+      <div class="chart-labels">
+        <span>Янв</span><span>Фев</span><span>—</span><span>—</span>
+        <span>—</span><span>—</span><span>—</span><span>Мар</span>
+      </div>
+    </div>
+
+    <!-- Last matches -->
+    <div class="section-label">Последние матчи</div>
+
+    <div class="match-card">
+      <div class="match-header">
+        <div class="match-players">
+          <span style="color:var(--accent)">Ты</span>
+          <span class="vs-badge">VS</span>
+          <span>Дамир С.</span>
+        </div>
+        <span class="match-time">вчера</span>
+      </div>
+      <div class="match-sets">
+        <div class="set-chip lost">8:11</div>
+        <div class="set-chip lost">4:11</div>
+        <div class="set-chip lost">9:11</div>
+      </div>
+      <div class="match-footer">
+        <div class="elo-change down">▼ −18 Elo</div>
+        <div style="font-size:12px;color:var(--muted)">Поражение</div>
+      </div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-header">
+        <div class="match-players">
+          <span style="color:var(--accent)">Ты</span>
+          <span class="vs-badge">VS</span>
+          <span>Тимур К.</span>
+        </div>
+        <span class="match-time">3 дня назад</span>
+      </div>
+      <div class="match-sets">
+        <div class="set-chip won">11:7</div>
+        <div class="set-chip won">11:9</div>
+        <div class="set-chip won">11:6</div>
+      </div>
+      <div class="match-footer">
+        <div class="elo-change up">▲ +14 Elo</div>
+        <div style="font-size:12px;color:var(--accent)">Победа</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Challenge modal -->
+  <div class="modal-overlay" id="challengeModal" onclick="closeModal(event)">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Отправить вызов</div>
+      <div class="modal-sub" id="modal-sub">Вызов будет отправлен игроку</div>
+      <div class="modal-player-card">
+        <div class="modal-player-avatar" id="modal-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ee0979)">Д</div>
+        <div>
+          <div class="modal-player-name" id="modal-name">Дамир Сейткали</div>
+          <div class="modal-player-elo" id="modal-elo">Рейтинг: 1210 · #2 в клубе</div>
+        </div>
+        <div class="win-prob">
+          <div class="win-prob-val" id="modal-prob">38%</div>
+          <div class="win-prob-lbl">ШАНС<br>ПОБЕДЫ</div>
+        </div>
+      </div>
+      <button class="modal-btn-send" onclick="sendChallenge()">🏓 Отправить вызов</button>
+      <button class="modal-btn-cancel" onclick="document.getElementById('challengeModal').classList.remove('show')">Отмена</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <span id="toast-icon">✅</span>
+    <span id="toast-text">Вызов отправлен!</span>
+  </div>
+</div>
+
+<script>
+  function switchScreen(id, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function kudos(btn) {
+    const span = btn.querySelector('span');
+    const n = parseInt(span.textContent);
+    span.textContent = n + 1;
+    btn.style.color = '#ffd166';
+    btn.style.borderColor = '#ffd166';
+  }
+
+  let currentChallenge = {};
+  function openChallenge(name, elo, gradient, letter, prob) {
+    currentChallenge = { name, elo, gradient, letter, prob };
+    document.getElementById('modal-name').textContent = name;
+    document.getElementById('modal-elo').textContent = `Рейтинг: ${elo} · в клубе`;
+    document.getElementById('modal-avatar').style.background = gradient;
+    document.getElementById('modal-avatar').textContent = letter;
+    document.getElementById('modal-prob').textContent = prob + '%';
+    document.getElementById('modal-sub').textContent = `Вызов будет отправлен игроку ${name}`;
+    document.getElementById('challengeModal').classList.add('show');
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('challengeModal')) {
+      document.getElementById('challengeModal').classList.remove('show');
+    }
+  }
+
+  function sendChallenge() {
+    document.getElementById('challengeModal').classList.remove('show');
+    showToast('⚔️', `Вызов отправлен ${currentChallenge.name}!`);
+  }
+
+  function confirmMatch() {
+    document.querySelector('.pending-card').style.display = 'none';
+    showToast('🔥', 'Матч подтверждён! +22 Elo');
+  }
+
+  function showToast(icon, text) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-icon').textContent = icon;
+    document.getElementById('toast-text').textContent = text;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // Filter pills interaction
+  document.querySelectorAll('.filter-pills').forEach(container => {
+    container.querySelectorAll('.pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        container.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+      });
+    });
+  });
+</script>
+</body>
+</html>
